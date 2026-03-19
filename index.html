@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HY300 Smart Mini Projector</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #05050a;
+    --surface: #0d0d18;
+    --surface2: #131325;
+    --accent: #5b6cff;
+    --accent2: #c084fc;
+    --glow: rgba(91, 108, 255, 0.35);
+    --glow2: rgba(192, 132, 252, 0.2);
+    --text: #f0efff;
+    --muted: #7b7a9e;
+    --border: rgba(91,108,255,0.18);
+    --white: #ffffff;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    overflow-x: hidden;
+    cursor: default;
+  }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 999; opacity: 0.6;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.2rem 3rem;
+    background: rgba(5,5,10,0.7);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.5rem;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+  }
+  .nav-links { display: flex; gap: 2rem; list-style: none; }
+  .nav-links a {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--text); }
+  .nav-cta {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    padding: 0.6rem 1.4rem;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: box-shadow 0.3s, transform 0.2s;
+  }
+  .nav-cta:hover { box-shadow: 0 0 24px var(--glow); transform: translateY(-1px); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 4rem;
+    padding: 8rem 5rem 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    width: 700px; height: 700px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(91,108,255,0.15) 0%, transparent 70%);
+    top: -200px; right: -100px;
+    pointer-events: none;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    width: 400px; height: 400px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(192,132,252,0.1) 0%, transparent 70%);
+    bottom: 0; left: 10%;
+    pointer-events: none;
+  }
+  .hero-badge {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--accent2);
+    border: 1px solid rgba(192,132,252,0.3);
+    padding: 0.35rem 0.9rem;
+    border-radius: 100px;
+    margin-bottom: 1.5rem;
+    animation: fadeUp 0.6s ease both;
+  }
+  .hero-badge::before { content: '●'; font-size: 0.5rem; animation: blink 1.5s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.3} }
+
+  .hero-title {
+    font-family: 'Bebas Neue', cursive;
+    font-size: clamp(4rem, 7vw, 7.5rem);
+    line-height: 0.92;
+    letter-spacing: 0.02em;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+  .hero-title .accent { color: var(--accent); }
+  .hero-title .accent2 { color: var(--accent2); }
+  .hero-sub {
+    font-size: 1.05rem;
+    line-height: 1.7;
+    color: var(--muted);
+    max-width: 420px;
+    margin: 1.5rem 0 2.5rem;
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+  .hero-actions { display: flex; gap: 1rem; animation: fadeUp 0.6s 0.3s ease both; }
+  .btn-primary {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #fff; border: none;
+    padding: 0.9rem 2rem; border-radius: 4px; cursor: pointer;
+    transition: box-shadow 0.3s, transform 0.2s;
+  }
+  .btn-primary:hover { box-shadow: 0 8px 32px var(--glow); transform: translateY(-2px); }
+  .btn-ghost {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase;
+    background: transparent; color: var(--text);
+    border: 1px solid var(--border);
+    padding: 0.9rem 2rem; border-radius: 4px; cursor: pointer;
+    transition: border-color 0.3s, color 0.3s;
+  }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* HERO VISUAL */
+  .hero-visual {
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+    animation: fadeUp 0.8s 0.15s ease both;
+  }
+  .projector-gfx {
+    width: 100%; max-width: 540px;
+    position: relative;
+  }
+  .proj-body {
+    width: 100%;
+    background: linear-gradient(145deg, #1a1a30, #0d0d1c);
+    border-radius: 20px;
+    border: 1px solid rgba(91,108,255,0.25);
+    padding: 2.5rem 3rem;
+    box-shadow: 0 40px 80px rgba(0,0,0,0.6), 0 0 60px rgba(91,108,255,0.1);
+    position: relative;
+    overflow: hidden;
+  }
+  .proj-body::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  }
+  .proj-lens {
+    width: 110px; height: 110px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #3a4aff, #1a0050, #000);
+    border: 4px solid rgba(91,108,255,0.4);
+    box-shadow: 0 0 40px rgba(91,108,255,0.5), inset 0 0 30px rgba(0,0,0,0.8);
+    margin: 0 auto 1.5rem;
+    position: relative;
+    animation: lensGlow 3s ease-in-out infinite;
+  }
+  @keyframes lensGlow {
+    0%,100% { box-shadow: 0 0 40px rgba(91,108,255,0.5), inset 0 0 30px rgba(0,0,0,0.8); }
+    50% { box-shadow: 0 0 70px rgba(91,108,255,0.8), 0 0 100px rgba(192,132,252,0.3), inset 0 0 30px rgba(0,0,0,0.8); }
+  }
+  .proj-lens::after {
+    content: '';
+    position: absolute; width: 30px; height: 30px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,0.4), transparent);
+    top: 18px; left: 18px;
+  }
+  .proj-name {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 2.2rem; letter-spacing: 0.1em;
+    text-align: center; color: var(--text);
+  }
+  .proj-model {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase;
+    text-align: center; color: var(--accent); margin-bottom: 1.5rem;
+  }
+  .proj-indicators {
+    display: flex; justify-content: center; gap: 0.6rem;
+  }
+  .ind {
+    width: 8px; height: 8px; border-radius: 50%;
+    animation: indBlink 2s infinite;
+  }
+  .ind:nth-child(1) { background: #5b6cff; animation-delay: 0s; }
+  .ind:nth-child(2) { background: #c084fc; animation-delay: 0.4s; }
+  .ind:nth-child(3) { background: #34d399; animation-delay: 0.8s; }
+  @keyframes indBlink { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:0.4;transform:scale(0.7)} }
+
+  /* BEAM PROJECTION */
+  .beam {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 300px; height: 300px;
+    background: conic-gradient(from -10deg at 50% 0%, transparent 0deg, rgba(91,108,255,0.08) 20deg, transparent 40deg);
+    pointer-events: none;
+    animation: beamSway 4s ease-in-out infinite;
+  }
+  @keyframes beamSway { 0%,100%{opacity:0.5} 50%{opacity:1} }
+
+  .hero-stats {
+    display: flex; gap: 2rem; margin-top: 3rem;
+    animation: fadeUp 0.6s 0.4s ease both;
+  }
+  .stat { }
+  .stat-num {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 2.4rem; color: var(--accent);
+    line-height: 1;
+  }
+  .stat-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 0.2rem;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* SECTION COMMON */
+  section { padding: 6rem 5rem; }
+  .section-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.8rem;
+  }
+  .section-title {
+    font-family: 'Bebas Neue', cursive;
+    font-size: clamp(2.5rem, 4vw, 4rem);
+    line-height: 1;
+    letter-spacing: 0.03em;
+  }
+  .section-sub {
+    font-size: 1rem; color: var(--muted); line-height: 1.7;
+    max-width: 500px; margin-top: 1rem;
+  }
+
+  /* MARQUEE */
+  .marquee-wrap {
+    overflow: hidden;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    padding: 1rem 0;
+    background: var(--surface);
+  }
+  .marquee-track {
+    display: flex; gap: 3rem;
+    animation: marquee 18s linear infinite;
+    white-space: nowrap;
+  }
+  .marquee-item {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.2rem; letter-spacing: 0.15em;
+    color: var(--muted);
+    display: flex; align-items: center; gap: 1rem;
+  }
+  .marquee-item span { color: var(--accent); }
+  @keyframes marquee { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+  /* FEATURES */
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5px;
+    margin-top: 4rem;
+    border: 1.5px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .feat-card {
+    background: var(--surface);
+    padding: 2.5rem;
+    transition: background 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .feat-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; bottom: 0;
+    background: linear-gradient(135deg, rgba(91,108,255,0.06), transparent);
+    opacity: 0; transition: opacity 0.3s;
+  }
+  .feat-card:hover::before { opacity: 1; }
+  .feat-icon {
+    font-size: 2rem; margin-bottom: 1.2rem;
+    display: block;
+  }
+  .feat-title {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.5rem; letter-spacing: 0.05em;
+    color: var(--text); margin-bottom: 0.6rem;
+  }
+  .feat-desc { font-size: 0.9rem; color: var(--muted); line-height: 1.65; }
+  .feat-card.highlight {
+    background: linear-gradient(135deg, rgba(91,108,255,0.12), rgba(192,132,252,0.06));
+  }
+
+  /* USP SECTION */
+  .usp-section {
+    background: var(--surface);
+    position: relative;
+    overflow: hidden;
+  }
+  .usp-section::before {
+    content: '';
+    position: absolute;
+    width: 600px; height: 600px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(91,108,255,0.08), transparent 70%);
+    top: -200px; right: -100px; pointer-events: none;
+  }
+  .usp-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    align-items: center;
+    margin-top: 3rem;
+  }
+  .usp-list { display: flex; flex-direction: column; gap: 1.5rem; }
+  .usp-item {
+    display: flex; align-items: flex-start; gap: 1.2rem;
+    padding: 1.5rem;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    transition: border-color 0.3s, transform 0.2s;
+  }
+  .usp-item:hover { border-color: var(--accent); transform: translateX(6px); }
+  .usp-num {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 2rem; color: var(--accent);
+    line-height: 1; min-width: 2rem;
+  }
+  .usp-content {}
+  .usp-title {
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500; font-size: 1rem; color: var(--text); margin-bottom: 0.3rem;
+  }
+  .usp-text { font-size: 0.88rem; color: var(--muted); line-height: 1.6; }
+  .usp-visual {
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+  }
+  .screen-mock {
+    width: 100%;
+    aspect-ratio: 16/9;
+    background: linear-gradient(135deg, #0a0a1f, #12123a);
+    border-radius: 12px;
+    border: 2px solid rgba(91,108,255,0.3);
+    box-shadow: 0 30px 60px rgba(0,0,0,0.5), 0 0 80px rgba(91,108,255,0.15);
+    display: flex; flex-direction: column;
+    overflow: hidden; position: relative;
+  }
+  .screen-top {
+    background: rgba(91,108,255,0.1);
+    border-bottom: 1px solid rgba(91,108,255,0.2);
+    padding: 0.6rem 1rem;
+    display: flex; gap: 0.5rem; align-items: center;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .screen-content {
+    flex: 1;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 0.8rem; padding: 1.5rem;
+  }
+  .app-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem; width: 100%;
+  }
+  .app-icon {
+    aspect-ratio: 1;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+  }
+  .screen-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.55rem; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--accent); text-align: center;
+  }
+
+  /* SPECS */
+  .specs-section { background: var(--bg); }
+  .specs-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+    margin-top: 3rem;
+  }
+  .spec-group {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 2rem;
+    transition: border-color 0.3s;
+  }
+  .spec-group:hover { border-color: rgba(91,108,255,0.4); }
+  .spec-group-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem; letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--accent2); margin-bottom: 1.5rem;
+    padding-bottom: 0.8rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .spec-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+  .spec-row:last-child { border-bottom: none; }
+  .spec-key { font-size: 0.85rem; color: var(--muted); }
+  .spec-val {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.82rem; color: var(--text);
+  }
+
+  /* AUDIENCE */
+  .audience-section { background: var(--surface); }
+  .audience-cards {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; margin-top: 3rem;
+  }
+  .aud-card {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 2rem 1.5rem;
+    text-align: center;
+    transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+    cursor: default;
+  }
+  .aud-card:hover {
+    transform: translateY(-8px);
+    border-color: var(--accent);
+    box-shadow: 0 20px 40px rgba(91,108,255,0.15);
+  }
+  .aud-icon { font-size: 2.5rem; margin-bottom: 1rem; display: block; }
+  .aud-title {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.3rem; letter-spacing: 0.05em; color: var(--text);
+    margin-bottom: 0.5rem;
+  }
+  .aud-desc { font-size: 0.85rem; color: var(--muted); line-height: 1.6; }
+
+  /* IN THE BOX */
+  .box-section { background: var(--bg); }
+  .box-items {
+    display: flex; gap: 2rem; flex-wrap: wrap; margin-top: 3rem;
+  }
+  .box-item {
+    display: flex; align-items: center; gap: 1rem;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 1rem 1.5rem;
+    font-size: 0.9rem; color: var(--text);
+  }
+  .box-item span { font-size: 1.5rem; }
+
+  /* CTA */
+  .cta-section {
+    background: linear-gradient(135deg, rgba(91,108,255,0.15), rgba(192,132,252,0.08));
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    text-align: center; padding: 7rem 5rem;
+    position: relative; overflow: hidden;
+  }
+  .cta-section::before {
+    content: '';
+    position: absolute; width: 500px; height: 500px; border-radius: 50%;
+    background: radial-gradient(circle, rgba(91,108,255,0.12), transparent 70%);
+    top: 50%; left: 50%; transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+  .cta-eyebrow {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--accent2); margin-bottom: 1.5rem;
+  }
+  .cta-title {
+    font-family: 'Bebas Neue', cursive;
+    font-size: clamp(3rem, 5vw, 5.5rem);
+    line-height: 0.95;
+    margin-bottom: 1.5rem;
+  }
+  .cta-sub { font-size: 1rem; color: var(--muted); margin-bottom: 2.5rem; }
+  .price-tag {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 3.5rem; color: var(--accent);
+    display: block; margin-bottom: 0.5rem;
+  }
+  .price-note {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem; letter-spacing: 0.12em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 2rem;
+  }
+
+  /* FOOTER */
+  footer {
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    padding: 2rem 5rem;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .footer-logo {
+    font-family: 'Bebas Neue', cursive;
+    font-size: 1.3rem; letter-spacing: 0.12em; color: var(--accent);
+  }
+  .footer-text {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.62rem; letter-spacing: 0.1em; color: var(--muted);
+  }
+
+  @media(max-width: 900px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { display: none; }
+    .hero { grid-template-columns: 1fr; padding: 7rem 1.5rem 3rem; gap: 2.5rem; }
+    section { padding: 4rem 1.5rem; }
+    .features-grid { grid-template-columns: 1fr; gap: 0; }
+    .usp-grid { grid-template-columns: 1fr; }
+    .specs-grid { grid-template-columns: 1fr; }
+    .audience-cards { grid-template-columns: 1fr 1fr; }
+    footer { padding: 1.5rem; flex-direction: column; gap: 1rem; text-align: center; }
+    .cta-section { padding: 4rem 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">HY300</div>
+  <ul class="nav-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#specs">Specs</a></li>
+    <li><a href="#audience">Who It's For</a></li>
+    <li><a href="#box">In The Box</a></li>
+  </ul>
+  <button class="nav-cta">Buy Now</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-badge">New Launch · Smart Projector</div>
+    <h1 class="hero-title">
+      YOUR ROOM<br>
+      <span class="accent">YOUR</span><br>
+      <span class="accent2">CINEMA</span>
+    </h1>
+    <p class="hero-sub">
+      HY300 Smart Mini Projector — 180° rotation, auto focus, Android built-in. 
+      Your pocket-size big screen. No setup. No fuss. Just press play.
+    </p>
+    <div class="hero-actions">
+      <button class="btn-primary">Order Now</button>
+      <button class="btn-ghost">Watch Demo ↗</button>
+    </div>
+    <div class="hero-stats">
+      <div class="stat">
+        <div class="stat-num">130"</div>
+        <div class="stat-label">Max Screen Size</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">180°</div>
+        <div class="stat-label">Full Rotation</div>
+      </div>
+      <div class="stat">
+        <div class="stat-num">1080p</div>
+        <div class="stat-label">HD Support</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-visual">
+    <div class="beam"></div>
+    <div class="projector-gfx">
+      <div class="proj-body">
+        <div class="proj-lens"></div>
+        <div class="proj-name">HY300</div>
+        <div class="proj-model">Smart Mini Projector</div>
+        <div class="proj-indicators">
+          <div class="ind"></div>
+          <div class="ind"></div>
+          <div class="ind"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap">
+  <div class="marquee-track">
+    <div class="marquee-item">Auto Focus <span>✦</span></div>
+    <div class="marquee-item">Android System <span>✦</span></div>
+    <div class="marquee-item">180° Rotatable <span>✦</span></div>
+    <div class="marquee-item">YouTube Built-in <span>✦</span></div>
+    <div class="marquee-item">Screen Mirroring <span>✦</span></div>
+    <div class="marquee-item">HDMI & USB <span>✦</span></div>
+    <div class="marquee-item">Bluetooth Audio <span>✦</span></div>
+    <div class="marquee-item">Portable Design <span>✦</span></div>
+    <!-- duplicate for seamless loop -->
+    <div class="marquee-item">Auto Focus <span>✦</span></div>
+    <div class="marquee-item">Android System <span>✦</span></div>
+    <div class="marquee-item">180° Rotatable <span>✦</span></div>
+    <div class="marquee-item">YouTube Built-in <span>✦</span></div>
+    <div class="marquee-item">Screen Mirroring <span>✦</span></div>
+    <div class="marquee-item">HDMI & USB <span>✦</span></div>
+    <div class="marquee-item">Bluetooth Audio <span>✦</span></div>
+    <div class="marquee-item">Portable Design <span>✦</span></div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section id="features">
+  <div class="section-tag">Core Features</div>
+  <h2 class="section-title">Everything Built In.<br>Nothing Left Out.</h2>
+  <p class="section-sub">Six smart features that replace your TV, streaming box, and speaker — in one palm-sized device.</p>
+
+  <div class="features-grid">
+    <div class="feat-card highlight">
+      <span class="feat-icon">🤖</span>
+      <div class="feat-title">True Smart Android System</div>
+      <div class="feat-desc">Full Android OS onboard. Browse, stream, install apps — no extra device needed. It's a smart TV that fits in your bag.</div>
+    </div>
+    <div class="feat-card">
+      <span class="feat-icon">▶️</span>
+      <div class="feat-title">Built-in Apps</div>
+      <div class="feat-desc">YouTube, Prime Video, Hulu — pre-loaded and ready to go. Open the projector, hit play. Done.</div>
+    </div>
+    <div class="feat-card">
+      <span class="feat-icon">🔄</span>
+      <div class="feat-title">180° Rotatable</div>
+      <div class="feat-desc">Project on your wall or your ceiling. Perfect for late-night binge sessions lying flat in bed. No tripod required.</div>
+    </div>
+    <div class="feat-card">
+      <span class="feat-icon">🎯</span>
+      <div class="feat-title">Full Auto Focus</div>
+      <div class="feat-desc">Place it and it auto-adjusts for a sharp, clear image. No twisting knobs, no blurry corners — just instant clarity.</div>
+    </div>
+    <div class="feat-card">
+      <span class="feat-icon">📱</span>
+      <div class="feat-title">Wireless Screen Mirroring</div>
+      <div class="feat-desc">Mirror your phone screen wirelessly over WiFi. Show photos, run apps, cast games — whatever you're doing on your phone, up on the big screen.</div>
+    </div>
+    <div class="feat-card highlight">
+      <span class="feat-icon">🎒</span>
+      <div class="feat-title">Portable & Lightweight</div>
+      <div class="feat-desc">Ultra-compact form factor built for life on the move. Hostel room, hotel room, friend's place — cinema wherever you are.</div>
+    </div>
+  </div>
+</section>
+
+<!-- USP -->
+<section class="usp-section" id="usp">
+  <div class="section-tag">Why HY300</div>
+  <h2 class="section-title">Four Reasons<br>It Sells Itself.</h2>
+  <div class="usp-grid">
+    <div class="usp-list">
+      <div class="usp-item">
+        <div class="usp-num">01</div>
+        <div class="usp-content">
+          <div class="usp-title">Ceiling Projection</div>
+          <div class="usp-text">Rotate 180° and project straight up on the ceiling. Watch movies lying down — the most comfortable viewing position ever invented.</div>
+        </div>
+      </div>
+      <div class="usp-item">
+        <div class="usp-num">02</div>
+        <div class="usp-content">
+          <div class="usp-title">Zero Manual Focus</div>
+          <div class="usp-text">Place it anywhere. The projector auto-detects distance and sharpens itself. No dials, no guesswork, perfect image instantly.</div>
+        </div>
+      </div>
+      <div class="usp-item">
+        <div class="usp-num">03</div>
+        <div class="usp-content">
+          <div class="usp-title">Smart TV, No Extra Device</div>
+          <div class="usp-text">Android + built-in apps = full Smart TV experience. Unlike dumb projectors that need a Firestick, this works straight out of the box.</div>
+        </div>
+      </div>
+      <div class="usp-item">
+        <div class="usp-num">04</div>
+        <div class="usp-content">
+          <div class="usp-title">Pocket-Size Cinema</div>
+          <div class="usp-text">Up to 130-inch projection. From something that weighs almost nothing. This is the best size-to-screen ratio you'll find at this price.</div>
+        </div>
+      </div>
+    </div>
+    <div class="usp-visual">
+      <div class="screen-mock">
+        <div class="screen-top">
+          <div class="dot" style="background:#ff5f57"></div>
+          <div class="dot" style="background:#febc2e"></div>
+          <div class="dot" style="background:#28c840"></div>
+        </div>
+        <div class="screen-content">
+          <div class="screen-label">Smart Android Home</div>
+          <div class="app-grid">
+            <div class="app-icon">▶️</div>
+            <div class="app-icon">🎬</div>
+            <div class="app-icon">📺</div>
+            <div class="app-icon">🎵</div>
+            <div class="app-icon">🌐</div>
+            <div class="app-icon">⚙️</div>
+          </div>
+          <div class="screen-label">YouTube · Prime Video · Hulu · More</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- SPECS -->
+<section id="specs" class="specs-section">
+  <div class="section-tag">Technical Specs</div>
+  <h2 class="section-title">Built Different.<br>Built Honest.</h2>
+  <p class="section-sub">Real numbers. No inflated specs. What you see below is exactly what you get.</p>
+  <div class="specs-grid">
+    <div class="spec-group">
+      <div class="spec-group-title">📺 Display</div>
+      <div class="spec-row"><span class="spec-key">Native Resolution</span><span class="spec-val">720p</span></div>
+      <div class="spec-row"><span class="spec-key">Supported Resolution</span><span class="spec-val">Up to 1080p</span></div>
+      <div class="spec-row"><span class="spec-key">Projection Size</span><span class="spec-val">40 – 130 inches</span></div>
+      <div class="spec-row"><span class="spec-key">Brightness</span><span class="spec-val">~200–300 ANSI Lumens</span></div>
+      <div class="spec-row"><span class="spec-key">Aspect Ratio</span><span class="spec-val">16:9 / 4:3</span></div>
+      <div class="spec-row"><span class="spec-key">Focus</span><span class="spec-val">Full Auto Focus</span></div>
+      <div class="spec-row"><span class="spec-key">Rotation</span><span class="spec-val">180°</span></div>
+    </div>
+    <div class="spec-group">
+      <div class="spec-group-title">🔊 Audio</div>
+      <div class="spec-row"><span class="spec-key">Speaker</span><span class="spec-val">Built-in</span></div>
+      <div class="spec-row"><span class="spec-key">Output Power</span><span class="spec-val">3W – 5W</span></div>
+    </div>
+    <div class="spec-group">
+      <div class="spec-group-title">📡 Connectivity</div>
+      <div class="spec-row"><span class="spec-key">WiFi</span><span class="spec-val">Yes</span></div>
+      <div class="spec-row"><span class="spec-key">Bluetooth</span><span class="spec-val">Yes</span></div>
+      <div class="spec-row"><span class="spec-key">HDMI</span><span class="spec-val">Yes</span></div>
+      <div class="spec-row"><span class="spec-key">USB</span><span class="spec-val">Yes</span></div>
+      <div class="spec-row"><span class="spec-key">AUX</span><span class="spec-val">Yes</span></div>
+      <div class="spec-row"><span class="spec-key">Screen Mirroring</span><span class="spec-val">Wireless</span></div>
+    </div>
+    <div class="spec-group">
+      <div class="spec-group-title">⚡ Power & System</div>
+      <div class="spec-row"><span class="spec-key">Power Supply</span><span class="spec-val">DC Input</span></div>
+      <div class="spec-row"><span class="spec-key">Consumption</span><span class="spec-val">Low Power</span></div>
+      <div class="spec-row"><span class="spec-key">OS</span><span class="spec-val">Android</span></div>
+      <div class="spec-row"><span class="spec-key">Built-in Apps</span><span class="spec-val">YouTube, Prime, Hulu</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- AUDIENCE -->
+<section id="audience" class="audience-section">
+  <div class="section-tag">Who It's For</div>
+  <h2 class="section-title">Made For<br>Real Rooms.</h2>
+  <div class="audience-cards">
+    <div class="aud-card">
+      <span class="aud-icon">🎓</span>
+      <div class="aud-title">Students</div>
+      <div class="aud-desc">Hostel room movie nights just got an upgrade. 130 inches beats any shared TV in the common room.</div>
+    </div>
+    <div class="aud-card">
+      <span class="aud-icon">🏠</span>
+      <div class="aud-title">Home Theater Lovers</div>
+      <div class="aud-desc">Small room? Doesn't matter. Project on any wall and get a cinematic experience without the massive TV price tag.</div>
+    </div>
+    <div class="aud-card">
+      <span class="aud-icon">💸</span>
+      <div class="aud-title">Budget Buyers</div>
+      <div class="aud-desc">Smart TV + projector + streaming box — all in one device at a fraction of the cost. Smartest spend in your setup.</div>
+    </div>
+    <div class="aud-card">
+      <span class="aud-icon">✈️</span>
+      <div class="aud-title">Travelers</div>
+      <div class="aud-desc">Hotel room, guest bedroom, Airbnb — your entertainment follows you. Fits in any bag, sets up in 10 seconds.</div>
+    </div>
+  </div>
+</section>
+
+<!-- IN THE BOX -->
+<section id="box" class="box-section">
+  <div class="section-tag">Package Contents</div>
+  <h2 class="section-title">Everything<br>Included.</h2>
+  <p class="section-sub">Open the box and you're ready to project. No extra purchases needed.</p>
+  <div class="box-items">
+    <div class="box-item"><span>📦</span> HY300 Projector</div>
+    <div class="box-item"><span>🎮</span> Remote Control</div>
+    <div class="box-item"><span>🔌</span> Power Cable</div>
+    <div class="box-item"><span>📖</span> User Manual</div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <div class="cta-eyebrow">Limited Stock · Order Today</div>
+  <h2 class="cta-title">BIG SCREEN.<br>SMALL PRICE.</h2>
+  <p class="cta-sub">Your personal cinema. Everywhere. Always.</p>
+  <button class="btn-primary" style="font-size:0.85rem;padding:1rem 3rem;margin-top:1rem;">Order HY300 Now →</button>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">HY300</div>
+  <div class="footer-text">© 2025 HY300 Smart Projector · All rights reserved</div>
+  <div class="footer-text" style="color:var(--accent);font-size:0.6rem;">SMART · MINI · POWERFUL</div>
+</footer>
+
+</body>
+</html>
